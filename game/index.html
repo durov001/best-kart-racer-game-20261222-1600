@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TOWERLOAD GP — every item rides on your back</title>
+<title>TOWERLOAD GP — burn it now, or bank the time</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#8fd8ef;font-family:"Segoe UI",system-ui,sans-serif;color:#17222b}
 #stage{position:fixed;inset:0}canvas{display:block}
-.display{font-family:"Arial Black","Segoe UI",sans-serif;font-weight:900;letter-spacing:-.01em}
+.display{font-family:Impact,"Arial Black","Segoe UI",sans-serif;font-weight:900;letter-spacing:.015em}
 .mono{font-family:Consolas,"SF Mono",monospace;letter-spacing:.13em}
 .voice{font-family:Georgia,serif;font-style:italic}
 /* ---- cream ledger strips, thick outline, hard shadow ---- */
@@ -16,47 +16,48 @@ html,body{width:100%;height:100%;overflow:hidden;background:#8fd8ef;font-family:
 #topbar .mid{flex:1;text-align:center}#topbar .mid b{font-size:17px;letter-spacing:.18em}
 #topbar .right{text-align:right;line-height:1.15}
 #topbar .red{color:#d63a2a}
-#title{position:fixed;top:54px;left:16px;z-index:9;pointer-events:none;transform:rotate(-2deg)}
-#title h1{font-size:52px;line-height:.92;color:#ffd21f;-webkit-text-stroke:2.5px #17222b;
- text-shadow:3px 3px 0 #17222b,6px 6px 0 rgba(214,58,42,.85)}
+#title{position:fixed;top:52px;left:12px;z-index:9;pointer-events:none;transform:rotate(-2deg);
+ background:linear-gradient(180deg,#22384a,#17222b);border:4px solid #fff6df;outline:3px solid #17222b;box-shadow:6px 6px 0 #17222b;padding:8px 14px 10px}
+#title h1{font-size:46px;line-height:.95;color:#ffd21f;letter-spacing:.02em;
+ text-shadow:3px 3px 0 #d63a2a,6px 6px 0 rgba(0,0,0,.55);white-space:nowrap}
 #title h1 span{color:#fff6df}
-#title p{margin-top:5px;display:inline-block;background:#17222b;color:#fff6df;font-weight:800;
- font-size:14px;letter-spacing:.06em;padding:3px 9px;box-shadow:3px 3px 0 rgba(23,34,43,.35)}
-#voice{position:fixed;left:18px;top:158px;z-index:9;font-size:16px;color:#17222b;pointer-events:none;
+#title p{margin-top:7px;display:inline-block;background:#ffd21f;color:#17222b;font-weight:900;
+ font-size:12.5px;letter-spacing:.05em;padding:3px 8px;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+#voice{position:fixed;left:14px;top:166px;z-index:9;font-size:16px;color:#17222b;pointer-events:none;
  background:rgba(255,246,223,.88);border:2px solid #17222b;padding:3px 9px;box-shadow:3px 3px 0 #17222b}
-#minimap{position:fixed;top:54px;right:14px;z-index:9;width:132px;background:#fff6df;border:3px solid #17222b;
+#minimap{position:fixed;top:52px;right:12px;z-index:9;width:112px;background:#fff6df;border:3px solid #17222b;
  box-shadow:4px 4px 0 #17222b;padding:5px 6px 3px;text-align:center}
 #minimap b{font-size:12px;letter-spacing:.14em}
 #banner{position:fixed;top:196px;left:50%;transform:translateX(-50%) rotate(-1.5deg);z-index:11;display:none;
- background:#d63a2a;color:#fff6df;border:3px solid #17222b;box-shadow:5px 5px 0 #17222b;
- font-size:30px;padding:6px 22px;white-space:nowrap}
+ background:linear-gradient(180deg,#e84a35,#c62f20);color:#fff6df;border:3px solid #17222b;box-shadow:5px 5px 0 #17222b;
+ font-size:27px;padding:5px 20px;white-space:nowrap}
 #banner small{display:block;text-align:center;font-size:14px;letter-spacing:.12em;color:#ffd21f}
-#steps{position:fixed;left:50%;transform:translateX(-50%);bottom:132px;z-index:9;display:none;gap:8px}
-#steps div{background:#fff6df;border:3px solid #17222b;box-shadow:3px 3px 0 #17222b;padding:5px 12px;
- font-weight:900;font-size:15px}
+#steps{position:fixed;left:50%;transform:translateX(-50%);bottom:116px;z-index:9;display:none;gap:8px}
+#steps div{background:linear-gradient(180deg,#fff9e6,#ffeec2);border:3px solid #17222b;box-shadow:3px 3px 0 #17222b;padding:4px 11px;
+ font-weight:900;font-size:14px;white-space:nowrap}
 #steps b{color:#d63a2a;font-size:19px}
-#bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff6df;border-top:3px solid #17222b}
+#bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:linear-gradient(180deg,#fff9e6,#ffedbe);border-top:3px solid #17222b}
 #ledger{display:flex;align-items:stretch;min-height:78px}
-.cell{padding:7px 14px;border-right:3px solid #17222b;display:flex;flex-direction:column;justify-content:center}
-#poscell{min-width:182px}#poscell .pos{font-size:37px;white-space:nowrap;line-height:.95}
+.cell{padding:6px 11px;border-right:3px solid #17222b;display:flex;flex-direction:column;justify-content:center}
+#poscell{min-width:158px}#poscell .pos{font-size:32px;white-space:nowrap;line-height:.95}
 #poscell .pos small{font-size:19px;color:#5a6a75}
 #poscell .sub{font-size:12.5px;font-weight:700}
 #poscell .sub b{color:#d63a2a}
-#eq{flex:1;background:#ffd21f;text-align:center;align-items:center}
-#eq .eqsmall{font-size:13px;font-weight:900;letter-spacing:.1em}
-#eq .eqbig{font-size:27px;line-height:1.05;white-space:nowrap}
-#eq .eqsub{font-size:13.5px;font-weight:700}
+#eq{flex:1;background:linear-gradient(180deg,#ffe14d,#ffb81f);text-align:center;align-items:center}
+#eq .eqsmall{font-size:11.5px;font-weight:900;letter-spacing:.1em}
+#eq .eqbig{font-size:23.5px;line-height:1.05;white-space:nowrap}
+#eq .eqsub{font-size:12.5px;font-weight:700}
 #eq .eqsub b{color:#b02a1c}
-#gaps{min-width:168px;font-size:14px;font-weight:700;line-height:1.35}
+#gaps{min-width:148px;font-size:13px;font-weight:700;line-height:1.35}
 #gaps .hd{font-size:12px;letter-spacing:.1em}
 #gaps .up{color:#1d8a4e}#gaps .dn{color:#d63a2a}
-#speedcell{min-width:132px;border-right:none;text-align:right;align-items:flex-end}
-#speedcell .sp{font-size:42px;white-space:nowrap;line-height:.95}
+#speedcell{min-width:116px;border-right:none;text-align:right;align-items:flex-end}
+#speedcell .sp{font-size:36px;white-space:nowrap;line-height:.95}
 #speedcell .sp small{font-size:15px}
 #speedcell .gear{background:#17222b;color:#fff6df;font-size:12px;font-weight:900;padding:1px 8px;letter-spacing:.12em}
 #counts{background:#17222b;color:#fff6df;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:.09em;padding:3px 0}
 #counts b{color:#ffd21f}
-#leanwrap{position:fixed;left:16px;bottom:150px;z-index:9;width:196px;background:#fff6df;border:3px solid #17222b;
+#leanwrap{position:fixed;left:14px;bottom:118px;z-index:9;width:204px;background:#fff6df;border:3px solid #17222b;
  box-shadow:4px 4px 0 #17222b;padding:6px 9px}
 #leanwrap .lab{font-size:11px;font-weight:900;letter-spacing:.14em;display:flex;justify-content:space-between}
 #leanbar{height:14px;border:2px solid #17222b;margin-top:4px;position:relative;background:linear-gradient(90deg,#37c978 0 55%,#ffd21f 55% 78%,#d63a2a 78% 100%)}
@@ -65,19 +66,23 @@ html,body{width:100%;height:100%;overflow:hidden;background:#8fd8ef;font-family:
 #toast{position:fixed;left:50%;bottom:196px;transform:translateX(-50%);z-index:11;display:none;background:#17222b;
  color:#ffd21f;border:3px solid #fff6df;box-shadow:4px 4px 0 rgba(23,34,43,.5);font-size:22px;padding:5px 18px;white-space:nowrap}
 /* ---- frame 3 : cup atlas board ---- */
-#board{position:fixed;inset:0;z-index:20;display:none;background:#fff6df;padding:30px 34px 20px;
+#board{position:fixed;inset:0;z-index:20;display:none;background:#fff6df;padding:24px 32px 16px;
  background-image:radial-gradient(circle at 88% 8%,#ffe9a8 0 120px,transparent 121px)}
-#board h2{font-size:40px;line-height:.95}
+#board h2{font-size:38px;line-height:.95}
 #board h2 span{color:#d63a2a}
 #board .sub{font-size:16px;font-weight:700;margin:4px 0 14px}
 #board .sub i{font-family:Georgia,serif}
-#tracks{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+#tracks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .trackcard{border:3px solid #17222b;background:#fff;box-shadow:3px 3px 0 #17222b;padding:6px 8px 4px}
 .trackcard.sel{background:#ffd21f}
 .trackcard b{font-size:13.5px;display:block;line-height:1.1}
 .trackcard small{font-size:11px;font-weight:700;color:#5a6a75}
 .trackcard .medal{float:right;font-size:15px}
-#boardrow{display:flex;gap:12px;margin-top:14px}
+.trackcard svg{height:36px;width:52px}
+#board .sub{font-size:14.5px;margin:3px 0 10px}
+#boardrow{display:flex;gap:12px;margin-top:10px}
+#boardfoot{margin-top:10px;background:#17222b;color:#fff6df;font-weight:900;letter-spacing:.06em;text-align:center;padding:5px 0;font-size:14px;border:3px solid #17222b;box-shadow:3px 3px 0 rgba(23,34,43,.35)}
+#boardfoot b{color:#ffd21f}
 .bpanel{border:3px solid #17222b;background:#fff;box-shadow:4px 4px 0 #17222b;padding:9px 14px}
 .bpanel h3{font-size:14px;letter-spacing:.14em;margin-bottom:6px}
 #crates9{flex:1.35}#cups{flex:1}#howbank{flex:1.2;background:#17222b;color:#fff6df}
@@ -88,15 +93,48 @@ html,body{width:100%;height:100%;overflow:hidden;background:#8fd8ef;font-family:
 #howbank p{font-size:14.5px;line-height:1.45}
 #howbank b{color:#ffd21f}
 /* ---- frame 4 : debrief table ---- */
-#debrief{position:fixed;right:16px;top:196px;z-index:12;width:330px;display:none;background:#fff6df;
- border:3px solid #17222b;box-shadow:5px 5px 0 #17222b;padding:10px 14px}
-#debrief h3{font-size:19px;letter-spacing:.06em}
-#debrief h3 span{color:#d63a2a}
-#debrief table{width:100%;border-collapse:collapse;font-size:14.5px;font-weight:700;margin-top:5px}
-#debrief td{padding:3px 2px;border-bottom:2px dotted #cbbd93}
+#debrief{position:fixed;right:14px;top:58px;z-index:12;width:340px;display:none;background:linear-gradient(180deg,#fff9e6,#ffefc4);
+ border:4px solid #17222b;box-shadow:6px 6px 0 #17222b;padding:0 0 11px;overflow:hidden}
+#debrief::before{content:"";display:block;height:16px;
+ background:repeating-conic-gradient(#17222b 0% 25%,#fff6df 0% 50%) 0 0/32px 32px;border-bottom:3px solid #17222b}
+#debrief h3{font-size:20px;letter-spacing:.03em;background:linear-gradient(180deg,#22384a,#17222b);color:#fff6df;
+ padding:7px 14px 8px;white-space:nowrap}
+#debrief h3 span{color:#ffd21f}
+#debrief table{width:calc(100% - 24px);border-collapse:separate;border-spacing:0 3px;font-size:14px;white-space:nowrap;font-weight:700;margin:7px 12px 0}
+#debrief td{padding:4px 6px;background:rgba(255,255,255,.55);border-top:2px solid rgba(23,34,43,.14);border-bottom:2px solid rgba(23,34,43,.14)}
+#debrief td:first-child{border-left:2px solid rgba(23,34,43,.14)}
+#debrief td:last-child{border-right:2px solid rgba(23,34,43,.14)}
 #debrief td.r{text-align:right}
-#debrief tr.me{background:#ffd21f}
-#debrief .foot{font-size:12.5px;font-weight:800;margin-top:6px}
+#debrief .pos{display:inline-block;min-width:38px;text-align:center;padding:2px 0;border:2.5px solid #17222b;
+ background:#fff6df;box-shadow:2px 2px 0 #17222b;font-size:14px}
+#debrief .pos.p1{background:#ffd21f}#debrief .pos.p2{background:#dfe7ee}#debrief .pos.p3{background:#f0b27a}
+#debrief .nm{font-weight:900;letter-spacing:.04em}
+#debrief .dt{font-size:11.5px;color:#5a6a75;letter-spacing:.03em}
+#debrief .tm{font-family:Consolas,"SF Mono",monospace;font-weight:900;font-size:15px}
+#debrief tr.me td{background:linear-gradient(180deg,#ffe14d,#ffd21f);border-color:#17222b}
+#debrief tr.me .nm{color:#b02a1c;font-size:16px}
+#debrief tr.me .dt{color:#7a4a00}
+#debrief tr.me .tm{font-size:17px}
+#debrief .foot{margin:9px 12px 0;background:#17222b;color:#fff6df;font-size:12.5px;font-weight:900;
+ letter-spacing:.04em;text-align:center;padding:6px 4px;box-shadow:3px 3px 0 rgba(23,34,43,.35)}
+#rivaltag{position:fixed;z-index:9;display:none;background:linear-gradient(180deg,#fff9e6,#ffeec2);
+ border:3px solid #17222b;box-shadow:4px 4px 0 #17222b;padding:3px 12px 4px;text-align:center;pointer-events:none}
+#rivaltag b{font-size:20px;letter-spacing:.08em}#rivaltag span{display:block;font-size:12px;font-weight:900;color:#d63a2a;letter-spacing:.06em}
+#eqlean{display:flex;align-items:center;gap:8px;width:82%;margin-top:3px}
+#eqlean .lab{font-size:11px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
+#eqleanbar{flex:1;height:11px;border:2.5px solid #17222b;position:relative;
+ background:linear-gradient(90deg,#37c978 0 52%,#fff6df 52% 74%,#d63a2a 74% 100%)}
+#eqleanmark{position:absolute;top:-4px;width:5px;height:16px;background:#17222b;left:62%}
+#eqlean .drop{font-size:11px;font-weight:900;color:#b02a1c;white-space:nowrap}
+#choice{position:fixed;left:12px;top:198px;z-index:11;display:none;flex-direction:column;gap:8px}
+#choice .plate{display:flex;align-items:center;gap:10px;border:3px solid #17222b;box-shadow:5px 5px 0 #17222b;
+ padding:6px 14px 7px 7px;font-weight:900;font-size:16.5px;white-space:nowrap;line-height:1.18}
+#choice .num{background:#17222b;color:#ffd21f;font-size:24px;padding:2px 10px;align-self:stretch;
+ display:flex;align-items:center}
+#choice .burn{background:linear-gradient(180deg,#e84a35,#c62f20);color:#fff6df}
+#choice .hold{background:linear-gradient(180deg,#fff9e6,#ffeec2);color:#17222b}
+#choice small{display:block;font-size:13px;letter-spacing:.04em}
+#choice .burn small{color:#ffd21f}#choice .hold small{color:#b02a1c}
 #hint{position:fixed;left:14px;bottom:112px;z-index:8;font-size:12px;font-weight:800;color:#17222b;
  background:rgba(255,246,223,.85);border:2px solid #17222b;padding:3px 8px}
 </style></head><body>
@@ -105,45 +143,51 @@ html,body{width:100%;height:100%;overflow:hidden;background:#8fd8ef;font-family:
 <div id="topbar">
   <span class="display big" id="tb-lap">LAP 2/3</span>
   <span class="display pbox" id="tb-pos">P3</span><span class="mono" style="font-size:11px">OF 12</span>
-  <div class="mid"><b class="display" id="tb-track">CRATEYARD COVE</b><div class="mono" id="tb-time" style="font-size:12px">1:47.2 · BANK LINE 210 M</div></div>
+  <div class="mid"><b class="display" id="tb-track">CRATEYARD COVE</b><div class="mono" id="tb-time" style="font-size:12px">1:47.2 · MINA 0.1 S AHEAD</div></div>
   <div class="right"><b class="display" style="font-size:17px">12 KARTS IN <span class="red">2.8 S</span></b>
   <div class="mono" style="font-size:11px" id="tb-gaps">▲ MINA +0.1&nbsp;&nbsp;▼ THEO +0.2</div></div>
 </div>
 
 <div id="title"><h1 class="display">TOWER<span>LOAD</span> GP</h1>
-<p>EVERY ITEM YOU PICK UP RIDES ON YOUR BACK</p></div>
-<div id="voice" class="voice">Mina: “one more crate, then I bank…”</div>
-<div id="minimap"><svg id="mapsvg" width="118" height="92" viewBox="0 0 118 92"></svg><b>THE STACK</b></div>
+<p>EVERY CRATE: BURN IT NOW, OR BANK THE TIME</p></div>
+<div id="voice" class="voice">Mina: “burn it — or hold all six?”</div>
+<div id="minimap"><svg id="mapsvg" width="104" height="80" viewBox="0 0 118 92"></svg><b>THE STACK</b></div>
 <div id="banner" class="display"></div>
+<div id="rivaltag"><b class="display">MINA</b><span>0.1 S · REACHING!</span></div>
 <div id="toast" class="display"></div>
+<div id="choice">
+  <div class="plate burn"><span class="num display">1</span><span>BURN THE TOP CRATE<small>82 → 118 KM/H · P3 → P2 · TOWER 6 → 5</small></span></div>
+  <div class="plate hold"><span class="num display">2</span><span>HOLD ALL 6 CRATES<small>-0.60 S × 6 = -3.60 S AT THE FINISH</small></span></div>
+</div>
 
 <div id="steps">
-  <div><b>1</b> PICK UP A CRATE</div><div><b>2</b> IT STACKS — AND LEANS</div>
-  <div><b>3</b> BANK IT AT THE LINE ×8</div>
+  <div><b>1</b> TOP CRATE INTO THE FIREBOX</div><div><b>2</b> JET FIRES +36 KM/H</div>
+  <div><b>3</b> 5 HELD = -3.00 S AT FINISH</div>
 </div>
 
 <div id="leanwrap"><div class="lab"><span>TOWER LEAN</span><span id="leanval">18°</span></div>
 <div id="leanbar"><div id="leanmark"></div></div>
 <div class="note" id="leannote">past 24° the top crate falls</div></div>
-<div id="hint">ARROWS / WASD DRIVE · SHIFT DRIFT · M CUP BOARD · R RESET</div>
+<div id="hint">ARROWS / WASD DRIVE · SHIFT DRIFT · B BURN TOP CRATE · H HOLD PRICE · M CUP BOARD · R RESET</div>
 
-<div id="debrief"><h3 class="display">PHOTO FINISH — <span>WON BY 0.04 S</span></h3>
+<div id="debrief"><h3 class="display">FINISH — <span>P2 · TIME BANKED</span></h3>
 <table id="dtable"></table>
-<div class="foot">BANKED BOOST CARRIES INTO THE NEXT CUP RACE →</div></div>
+<div class="foot">2 BURNED + 4 HELD = 6 CRATES · GRADE A · NEVER BOTH</div></div>
 
 <div id="board">
   <h2 class="display">THE STACK CUP <span>ATLAS</span></h2>
   <div class="sub">12 crateyard circuits × 2 ways = <b>24 layouts</b> · every track is a shape you can name ·
-  <i>“bank early, or stack greedy and pray through the last corner.”</i></div>
+  <i>“burn it for the pass, or hold it for the clock — never both.”</i></div>
   <div id="tracks"></div>
+  <div id="boardfoot">BURN 1 CRATE = <b>+36 KM/H NOW</b> · HOLD 1 CRATE = <b>-0.60 S AT THE FINISH</b> · NEVER BOTH</div>
   <div id="boardrow">
     <div class="bpanel" id="crates9"><h3 class="display">9 CRATE TYPES — EACH ONE RIDES ON YOUR BACK</h3><div id="cratechips"></div>
-      <div style="font-size:13px;font-weight:700">Heavy crates lean harder. Golden crates pay double. A fallen crate is a hazard — slow down and steal it, hit it fast and spin exactly once.</div></div>
+      <div style="font-size:13px;font-weight:700">Every crate is fuel and time at once. Burn the top one for +36 km/h, or hold it for -0.60 s — a fallen crate is neither, and a rival can steal it.</div></div>
     <div class="bpanel" id="cups"><h3 class="display">5 CUPS · 96 MEDALS</h3><div id="cuplist"></div></div>
-    <div class="bpanel" id="howbank"><h3 class="display">HOW BANKING PAYS</h3>
-      <p>Cross the line carrying <b>N crates</b> → <b>+6 km/h each</b>, all at once.<br>
-      <b>8 crates = TOWER BOOST ×8 = +48 km/h.</b><br>
-      Drift hard and the tower leans — past <b>24°</b> the top crate falls for a rival to steal.</p></div>
+    <div class="bpanel" id="howbank"><h3 class="display">BURN OR BANK — ONE CRATE, ONE FATE</h3>
+      <p><b>1 · BURN</b> the top crate → <b>+36 km/h now</b> (82 → 118, P3 → P2).<br>
+      <b>2 · HOLD</b> it → <b>-0.60 s each</b> off your final time (×8 = -4.80 s).<br>
+      Past <b>24°</b> of lean the top crate falls — neither burned nor banked.</p></div>
   </div>
 </div>
 
@@ -152,9 +196,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#8fd8ef;font-family:
     <div class="cell" id="poscell"><div class="display pos"><span id="posbig">3RD</span><small>/12</small>
       <span style="font-size:17px" id="lapbig"> LAP 2/3</span></div>
       <div class="sub" id="possub">ROUND 7/12 · <b>2ND WINS THE CUP</b></div></div>
-    <div class="cell" id="eq"><div class="eqsmall" id="eqsmall">STACK IT. LEAN IT. BANK IT AT THE LINE.</div>
-      <div class="display eqbig" id="eqbig">6 CRATES × +6 = +36 KM/H AT THE LINE</div>
-      <div class="eqsub" id="eqsub">LEAN <b>18°</b> — ONE MORE HARD CORNER DROPS THE TOP ONE FOR MINA</div></div>
+    <div class="cell" id="eq"><div class="eqsmall" id="eqsmall">BURN IT NOW, OR BANK THE TIME. NEVER BOTH.</div>
+      <div class="display eqbig" id="eqbig">6 CRATES: BURN 1 = 118 KM/H · HOLD = -3.60 S</div>
+      <div id="eqlean"><span class="lab" id="eqleanlab">TOWER LEAN 18°</span><div id="eqleanbar"><div id="eqleanmark"></div></div><span class="drop">24° = TOP CRATE FALLS</span></div>
+      <div class="eqsub" id="eqsub">PRESS <b>B</b> TO BURN THE TOP CRATE — OR HOLD ALL 6 FOR <b>-3.60 S</b></div></div>
     <div class="cell" id="gaps"><div class="hd">12 KARTS IN 2.8 S</div>
       <div><span class="up">▲</span> <span id="gapup">MINA&nbsp;&nbsp;0.1 S</span></div>
       <div><span class="dn">▼</span> <span id="gapdn">THEO&nbsp;&nbsp;0.2 S</span></div>
