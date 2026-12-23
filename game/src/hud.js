@@ -29,6 +29,9 @@ export function setLedger(o) {
       ? "TOP CRATE IS GOING — STRAIGHTEN UP!"
       : "past 24° the top crate falls";
     $("leannote").style.color = Math.abs(o.lean) > 20 ? "#d63a2a" : "";
+    const el = $("eqleanmark"), lab = $("eqleanlab");
+    if (el) el.style.left = `calc(${Math.min(100, Math.abs(o.lean) / 30 * 100)}% - 2px)`;
+    if (lab) lab.textContent = `TOWER LEAN ${Math.round(Math.abs(o.lean))}°`;
   }
 }
 
@@ -95,13 +98,14 @@ function miniShape(seed) {
   return `<svg width="60" height="48" viewBox="0 0 60 48"><path d="${d}Z" fill="none" stroke="#17222b" stroke-width="5" stroke-linejoin="round"/><path d="${d}Z" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
 export function buildBoard() {
+  const cardCols = ["#ffe9a8", "#d8f3ee", "#ffe3e3", "#e3ecff", "#f3e3ff", "#e6f7df"];
   $("tracks").innerHTML = TRACKS.map(([name, shape, medal], i) =>
-    `<div class="trackcard${i === 0 ? " sel" : ""}"><span class="medal">${medal}</span>${miniShape(i + 1)}<b>${name}</b><small>${shape} · 3 LAPS · ${7 + i} CORNERS</small></div>`
+    `<div class="trackcard${i === 0 ? " sel" : ""}" style="background:${i === 0 ? "#ffd21f" : cardCols[i % 6]}"><span class="medal">${medal}</span>${miniShape(i + 1)}<b>${name}</b><small>${shape} · 3 LAPS · ${7 + i} CORNERS</small></div>`
   ).join("");
   $("cratechips").innerHTML = CRATE_TYPES.map((c) =>
     `<span class="cratechip" style="background:${c.face};color:${c.ink}">${c.name} ${c.glyph}</span>`).join("");
   const cups = [["STACK CUP", "12 PTS TO WIN"], ["HARBOR CUP", "OPEN"],
-    ["CRANE CUP", "2 MEDALS LEFT"], ["MIDNIGHT CUP", "LOCKED ★"], ["GOLDEN TOWER", "BANK ×8 ONCE"]];
+    ["CRANE CUP", "2 MEDALS LEFT"], ["MIDNIGHT CUP", "LOCKED ★"], ["GOLDEN TOWER", "HOLD ×8 = -4.80 S"]];
   $("cuplist").innerHTML = cups.map(([a, b]) =>
     `<div class="cuprow"><span>${a}</span><b>${b}</b></div>`).join("");
 }
@@ -113,6 +117,7 @@ export function showBoard(on) {
 export function showDebrief(rows) {
   $("debrief").style.display = "block";
   $("dtable").innerHTML = rows.map((r, i) =>
-    `<tr${r.me ? ' class="me"' : ""}><td>${ORD[i]}</td><td>${r.name}</td>` +
-    `<td class="r">${r.crates} CRATES BANKED</td><td class="r">${r.gap}</td></tr>`).join("");
+    `<tr${r.me ? ' class="me"' : ""}><td><span class="pos display p${i + 1}">${ORD[i]}</span></td>` +
+    `<td class="nm">${r.name}</td><td class="r dt">${r.detail}</td>` +
+    `<td class="r tm">${r.gap}</td></tr>`).join("");
 }
