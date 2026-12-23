@@ -44,47 +44,57 @@ function ribbon(offA, offB, y, material, uvScale = 0) {
 
 export function buildWorld(scene) {
   const rand = rng(20261223);
-  scene.background = new THREE.Color(0x8fd8ef);
-  scene.fog = new THREE.Fog(0xbfe8f4, 180, 400);
-  // gradient sky dome + low sun disc: poster sky, not flat fill
-  const skyTex = canvasTex(64, 256, (g) => {
-    const gr = g.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, "#3fa9dd"); gr.addColorStop(0.45, "#8fd8ef");
-    gr.addColorStop(0.78, "#d8f3ee"); gr.addColorStop(1, "#fff0c2");
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
+  // champion feel: sun-shower sunset — radiating peach sky, giant sun disc
+  scene.background = new THREE.Color(0xf6c99b);
+  scene.fog = new THREE.Fog(0xf2c49b, 130, 330);
+  const skyTex = canvasTex(1024, 512, (g, W, H) => {
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#f7d9b0"); grad.addColorStop(0.45, "#f9bd8f");
+    grad.addColorStop(0.72, "#f59d7e"); grad.addColorStop(1, "#e88a72");
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    // radiating sun bands
+    g.save(); g.translate(W * 0.5, H * 0.78);
+    for (let i = 0; i < 24; i++) {
+      g.rotate(Math.PI / 12);
+      g.fillStyle = i % 2 ? "rgba(255,240,210,.20)" : "rgba(214,90,60,.10)";
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(W, -26); g.lineTo(W, 26); g.closePath(); g.fill();
+    }
+    g.restore();
+    // giant sun disc low on the horizon
+    g.fillStyle = "#ffb81f";
+    g.beginPath(); g.arc(W * 0.5, H * 0.78, 92, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#ffd21f";
+    g.beginPath(); g.arc(W * 0.5, H * 0.78, 76, 0, Math.PI * 2); g.fill();
   });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(430, 24, 14),
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 18),
     new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
-  scene.add(sky);
-  const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(26, 32),
-    new THREE.MeshBasicMaterial({ color: 0xffd21f, fog: false }));
-  sunDisc.position.set(210, 88, -300); sunDisc.lookAt(0, 20, 0); scene.add(sunDisc);
-  const sunRing = new THREE.Mesh(new THREE.RingGeometry(29, 33, 32),
-    new THREE.MeshBasicMaterial({ color: 0xff9d2e, fog: false, side: THREE.DoubleSide }));
-  sunRing.position.copy(sunDisc.position); sunRing.lookAt(0, 20, 0); scene.add(sunRing);
+  sky.rotation.y = 2.35; scene.add(sky);
+  // rain: white diagonal streaks over the whole circuit (sun shower)
+  {
+    const N = 2600, pos = new Float32Array(N * 6); let sd = 4242;
+    const rr = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+    for (let i = 0; i < N; i++) {
+      const x = -150 + rr() * 300, y = rr() * 42, z = -150 + rr() * 300, L = 1.6 + rr() * 2.2;
+      pos.set([x, y, z, x + L * 0.32, y - L, z + L * 0.1], i * 6);
+    }
+    const rg = new THREE.BufferGeometry();
+    rg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.55 }));
+    rain.name = "rain"; scene.add(rain);
+  }
 
-  const sun = new THREE.DirectionalLight(0xfff2d8, 2.6);
-  sun.position.set(70, 95, -45);
+  const sun = new THREE.DirectionalLight(0xffd9a8, 2.9);
+  sun.position.set(-60, 55, -80);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -130; sun.shadow.camera.right = 130;
   sun.shadow.camera.top = 130; sun.shadow.camera.bottom = -130;
   sun.shadow.bias = -0.0006;
-  scene.add(sun, new THREE.HemisphereLight(0xcfefff, 0x7fae56, 1.15));
+  scene.add(sun, new THREE.HemisphereLight(0xffe3c2, 0x5d8a4a, 1.05));
 
   // ground: warm depot concrete, grass infield blobs, harbour water east
-  const groundTex = canvasTex(256, 256, (g) => {
-    const gg = g.createLinearGradient(0, 0, 256, 256);
-    gg.addColorStop(0, "#f0dfae"); gg.addColorStop(1, "#dfc98d");
-    g.fillStyle = gg; g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = "rgba(122,96,52,.35)"; g.lineWidth = 3;
-    g.strokeRect(0, 0, 256, 256); g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256);
-    g.moveTo(0, 128); g.lineTo(256, 128); g.stroke();
-    for (let i = 0; i < 500; i++) { g.fillStyle = "rgba(122,96,52,.12)"; g.fillRect(rand() * 256, rand() * 256, 3, 3); }
-  });
-  groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(28, 28);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(230, 48),
-    new THREE.MeshLambertMaterial({ map: groundTex }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(230, 48), mat(0x8fbf6a));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06;
   ground.receiveShadow = true; scene.add(ground);
   for (let i = 0; i < 26; i++) {
@@ -106,16 +116,13 @@ export function buildWorld(scene) {
 
   // road with painted edges + centre dashes, kerbs both sides
   const roadTex = canvasTex(256, 256, (g) => {
-    const rg = g.createLinearGradient(0, 0, 256, 0);
-    rg.addColorStop(0, "#39434f"); rg.addColorStop(0.22, "#55636f");
-    rg.addColorStop(0.5, "#46525f"); rg.addColorStop(0.78, "#55636f"); rg.addColorStop(1, "#39434f");
-    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
-    g.fillStyle = "rgba(20,26,34,.28)"; g.fillRect(52, 0, 34, 256); g.fillRect(170, 0, 34, 256);
+    g.fillStyle = "#232b3a"; g.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 900; i++) {
       g.fillStyle = rand() > 0.5 ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.10)";
       g.fillRect(rand() * 256, rand() * 256, 3, 3);
     }
-    g.fillStyle = "#fff6df"; g.fillRect(6, 0, 9, 256); g.fillRect(241, 0, 9, 256);
+    g.fillStyle = "rgba(255,190,120,.13)"; g.fillRect(96, 0, 64, 256); // sunset sheen
+    g.fillStyle = "#fff6df"; g.fillRect(4, 0, 11, 256); g.fillRect(241, 0, 11, 256);
     g.fillRect(122, 18, 12, 92); // centre dash
   });
   roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
@@ -142,21 +149,30 @@ export function buildWorld(scene) {
 
   buildGantry(scene);
   buildProps(scene, rand);
-  buildFestival(scene, rand);
   const pickups = buildItemRows(scene);
   return { pickups };
 }
 
 function signTex(lines, bg, fg, accent) {
-  return canvasTex(512, 160, (g, w, h) => {
+  return canvasTex(1024, 256, (g, w, h) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    g.strokeStyle = "#17222b"; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
+    g.strokeStyle = "#17222b"; g.lineWidth = 18; g.strokeRect(9, 9, w - 18, h - 18);
     g.textAlign = "center";
-    g.fillStyle = fg; g.font = "900 58px 'Arial Black',sans-serif";
-    g.fillText(lines[0], w / 2, 72);
+    // auto-fit: shrink until the whole line sits inside the board,
+    // so no letter is ever cropped by the board edge
+    const fit = (text, size) => {
+      let s = size;
+      g.font = `900 ${s}px 'Arial Black',sans-serif`;
+      while (g.measureText(text).width > w - 72 && s > 24) {
+        s -= 4; g.font = `900 ${s}px 'Arial Black',sans-serif`;
+      }
+      return s;
+    };
+    g.fillStyle = fg; fit(lines[0], 104);
+    g.fillText(lines[0], w / 2, 112);
     if (lines[1]) {
-      g.fillStyle = accent; g.font = "900 40px 'Arial Black',sans-serif";
-      g.fillText(lines[1], w / 2, 128);
+      g.fillStyle = accent; fit(lines[1], 84);
+      g.fillText(lines[1], w / 2, 208);
     }
   });
 }
@@ -188,8 +204,8 @@ function buildGantry(scene) {
   }
   const truss = box((ROAD_HALF + 1.6) * 2 + 1.4, 0.7, 0.7, 0x17222b, 0, 9.6, 0);
   g.add(truss);
-  const banner = board(signTex(["TOWERLOAD GP", "BURN OR BANK · HELD = -0.60 S"], "#ffd21f", "#17222b", "#d63a2a"), 17, 3.1);
-  banner.position.set(0, 7.55, 0); g.add(banner);
+  const banner = board(signTex(["TOWERLOAD GP", "BANK HERE · +6 PER CRATE"], "#ffd21f", "#17222b", "#d63a2a"), 13.6, 3.3);
+  banner.position.set(0, 7.05, 0); g.add(banner);
   // checkered bank line painted across the road
   const checkTex = canvasTex(256, 64, (gc) => {
     for (let x = 0; x < 16; x++) for (let y = 0; y < 4; y++) {
@@ -221,32 +237,13 @@ function buildGantry(scene) {
 }
 
 const CONTAINER_COLS = [0xd63a2a, 0x1fa8a0, 0x3a7bd5, 0xf5a623, 0x37c978, 0x8e44ad];
-const contTexCache = new Map();
-function containerTex(col) {
-  if (contTexCache.has(col)) return contTexCache.get(col);
-  const hex = "#" + col.toString(16).padStart(6, "0");
-  const tex = canvasTex(256, 128, (g) => {
-    const gr = g.createLinearGradient(0, 0, 0, 128);
-    gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.25, hex); gr.addColorStop(1, hex);
-    g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
-    for (let x = 8; x < 256; x += 24) {
-      g.fillStyle = "rgba(23,34,43,.30)"; g.fillRect(x, 6, 7, 116);
-      g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(x + 8, 6, 4, 116);
-    }
-    g.strokeStyle = "rgba(23,34,43,.8)"; g.lineWidth = 8; g.strokeRect(4, 4, 248, 120);
-    g.fillStyle = "rgba(255,246,223,.92)"; g.font = "900 25px 'Arial Black',sans-serif";
-    g.textAlign = "center"; g.fillText("STACK LINE", 128, 70);
-  });
-  contTexCache.set(col, tex); return tex;
-}
 function container(rand) {
   const col = CONTAINER_COLS[Math.floor(rand() * CONTAINER_COLS.length)];
   const g = new THREE.Group();
-  const side = new THREE.MeshLambertMaterial({ map: containerTex(col) });
-  const m = new THREE.Mesh(new THREE.BoxGeometry(6.2, 2.6, 2.5),
-    [mat(col), mat(col), mat(col), mat(col), side, side]);
-  m.position.y = 1.3; m.castShadow = true; m.receiveShadow = true; g.add(m);
-  g.add(box(6.35, 0.18, 2.65, 0x17222b, 0, 2.68, 0));
+  g.add(box(6.2, 2.6, 2.5, col, 0, 1.3, 0));
+  for (let i = -2; i <= 2; i++) g.add(box(0.22, 2.3, 2.56, 0x000000, i * 1.15, 1.3, 0))
+    .children;
+  g.children.forEach((c, i) => { if (i > 0) c.material = mat(col).clone(), c.material.color.multiplyScalar(0.78); });
   return g;
 }
 function crane(x, z, rot, col) {
@@ -263,27 +260,32 @@ function crane(x, z, rot, col) {
 }
 function tree(rand) {
   const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 2.4, 8), mat(0x7a4a21));
-  trunk.position.y = 1.2; trunk.castShadow = true; g.add(trunk);
-  const greens = [0x2f9e44, 0x37c978, 0x57b03e];
-  for (let i = 0; i < 3; i++) {
-    const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1.7 - i * 0.35, 0),
-      new THREE.MeshLambertMaterial({ color: greens[i % 3], flatShading: true }));
-    blob.position.set((rand() - 0.5) * 1.2, 3.1 + i * 1.05, (rand() - 0.5) * 1.2);
-    blob.castShadow = true; g.add(blob);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 3.6, 7), mat(0x6b3a24));
+  trunk.position.y = 1.8; trunk.castShadow = true; g.add(trunk);
+  if (rand() > 0.45) { // umbrella pine: flat dark-green canopy disc
+    const canopy = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 1.7, 0.85, 9),
+      new THREE.MeshLambertMaterial({ color: 0x2e6b46, flatShading: true }));
+    canopy.position.y = 4.1; canopy.castShadow = true; g.add(canopy);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.1, 0.7, 9),
+      new THREE.MeshLambertMaterial({ color: 0x37855a, flatShading: true }));
+    top.position.y = 4.75; top.castShadow = true; g.add(top);
+  } else { // tall cone pine
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.55, 6.4, 8),
+      new THREE.MeshLambertMaterial({ color: 0x2b5d40, flatShading: true }));
+    cone.position.y = 5.4; cone.castShadow = true; g.add(cone);
   }
   return g;
 }
 
 function buildProps(scene, rand) {
   // container stacks + crate piles + trees scattered off the road
-  for (let i = 0; i < 190; i++) {
+  for (let i = 0; i < 125; i++) {
     const t = rand();
     const sideSign = rand() > 0.42 ? 1 : -1;
-    const off = sideSign * (ROAD_HALF + 4.5 + rand() * 22);
+    const off = sideSign * (ROAD_HALF + 6 + rand() * 26);
     const { p, tan } = at(t, off);
     if (p.x > 96) continue; // keep the water clear
-    if ((t > 0.955 || t < 0.045) && Math.abs(off) < 19) continue; // start straight stays clear for grid/finish
+    if ((t > 0.955 || t < 0.045) && Math.abs(off) < 30) continue; // start straight stays clear for grid/finish
     const kind = rand();
     if (kind < 0.42) {
       const stack = new THREE.Group();
@@ -306,7 +308,7 @@ function buildProps(scene, rand) {
       pile.position.copy(p); scene.add(pile);
     } else {
       const tr = tree(rand);
-      tr.position.copy(p); tr.scale.setScalar(0.9 + rand() * 0.9);
+      tr.position.copy(p); tr.scale.setScalar(1.15 + rand() * 1.15);
       scene.add(tr);
     }
   }
@@ -349,7 +351,7 @@ function buildProps(scene, rand) {
   const signs = [
     [0.2, "T3 CRANE BEND", "LEAN LEFT · STACK RIGHT"],
     [0.545, "SHORTCUT →", "THROUGH THE YARD · RISKY"],
-    [0.8, "T9 LIGHTHOUSE", "FINISH 210 M"],
+    [0.8, "T9 LIGHTHOUSE", "BANK LINE 210 M"],
   ];
   for (const [t, a, b] of signs) {
     const { p, tan } = at(t, -(ROAD_HALF + 4.2));
@@ -381,9 +383,9 @@ function buildProps(scene, rand) {
   }
   for (let i = 0; i < 9; i++) {
     const a = i / 9 * Math.PI * 2 + 0.4;
-    const hill = new THREE.Mesh(new THREE.ConeGeometry(62 + rand() * 34, 17 + rand() * 11, 9),
+    const hill = new THREE.Mesh(new THREE.ConeGeometry(46 + rand() * 30, 26 + rand() * 20, 7),
       new THREE.MeshLambertMaterial({ color: i % 2 ? 0x7fb069 : 0x94c47d, flatShading: true }));
-    hill.position.set(Math.cos(a) * 228, 0, Math.sin(a) * 218);
+    hill.position.set(Math.cos(a) * 205, 0, Math.sin(a) * 195);
     scene.add(hill);
   }
   for (let i = 0; i < 14; i++) {
@@ -397,107 +399,6 @@ function buildProps(scene, rand) {
     }
     cloud.position.set(-170 + rand() * 340, 42 + rand() * 22, -170 + rand() * 340);
     scene.add(cloud);
-  }
-}
-
-
-// Festival dressing: grandstands with crowds, bunting, billboards and tyre
-// stacks at the hero corner (t~0.335), the start straight and the bank line,
-// so every staged frame is dense edge to edge in one poster language.
-function grandstand(scene, t, off, flip) {
-  const { p, tan } = at(t, off);
-  const gs = new THREE.Group();
-  gs.position.copy(p);
-  gs.rotation.y = Math.atan2(tan.x, tan.z) + (flip ? -Math.PI / 2 : Math.PI / 2);
-  for (let r = 0; r < 5; r++)
-    gs.add(box(34, 1.15, 2.3, r % 2 ? 0xd63a2a : 0x3a7bd5, 0, 1 + r * 1.2, -r * 2.15));
-  const cols = [0xffd21f, 0xd63a2a, 0xfff6df, 0x1fa8a0, 0xff5d8f, 0xff7a1a];
-  const r2 = rng(Math.floor(t * 100000) + 31);
-  for (let i = 0; i < 240; i++) {
-    const row = Math.floor(r2() * 5);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6),
-      mat(cols[Math.floor(r2() * cols.length)]));
-    head.position.set(-16 + r2() * 32, 2.15 + row * 1.2, -row * 2.15);
-    gs.add(head);
-    gs.add(box(0.62, 0.72, 0.4, cols[Math.floor(r2() * cols.length)], head.position.x, head.position.y - 0.55, head.position.z));
-    if (i % 3 === 0) { // waving flag in the crowd
-      const fl = box(0.08, 1.5, 0.08, 0xfff6df, head.position.x, head.position.y + 0.8, head.position.z);
-      const pennant = box(1.15, 0.55, 0.06, cols[Math.floor(r2() * cols.length)],
-        head.position.x + 0.55, head.position.y + 1.35, head.position.z);
-      gs.add(fl, pennant);
-    }
-  }
-  const roof = box(36, 0.45, 11, 0xffd21f, 0, 9.4, -4.2); roof.rotation.x = 0.16; gs.add(roof);
-  for (let i = 0; i < 9; i++) { const stripe = box(2, 0.5, 11.1, i % 2 ? 0xd63a2a : 0xfff6df, -16 + i * 4, 9.42, -4.2); stripe.rotation.x = 0.16; gs.add(stripe); }
-  for (const sx of [-16, 16]) gs.add(box(0.5, 9.4, 0.5, 0x17222b, sx, 4.7, -7.5));
-  const sign = board(signTex(["BURN 1 = +36 KM/H", "HOLD = -0.60 S EACH"], "#17222b", "#ffd21f", "#fff6df"), 15, 3.4);
-  sign.position.set(0, 7.4, 1.2); gs.add(sign);
-  scene.add(gs);
-}
-function bunting(scene, t0, t1, off) {
-  const cols = [0xd63a2a, 0xffd21f, 0x1fa8a0, 0xff5d8f, 0x3a7bd5, 0xff7a1a];
-  const a = at(t0, off).p, b = at(t1, off).p;
-  const stringPts = [];
-  for (let i = 0; i <= 22; i++) {
-    const k = i / 22;
-    const p = a.clone().lerp(b, k);
-    p.y = 9.8 - Math.sin(k * Math.PI) * 1.4;
-    stringPts.push(p.clone());
-    const flag = new THREE.Mesh(new THREE.ConeGeometry(0.66, 1.35, 3),
-      new THREE.MeshLambertMaterial({ color: cols[i % cols.length], side: THREE.DoubleSide }));
-    flag.position.copy(p); flag.rotation.z = Math.PI; flag.rotation.y = k * 2.2;
-    scene.add(flag);
-  }
-  const string = new THREE.Line(new THREE.BufferGeometry().setFromPoints(stringPts),
-    new THREE.LineBasicMaterial({ color: 0x17222b }));
-  scene.add(string);
-  for (const p of [a, b]) scene.add(box(0.28, 10, 0.28, 0x17222b, p.x, 5, p.z));
-}
-function tyreStack(scene, t, off, n) {
-  const { p } = at(t, off);
-  for (let i = 0; i < n; i++) {
-    const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.36, 9, 18),
-      mat(i % 2 ? 0xfff6df : 0xd63a2a));
-    tyre.rotation.x = Math.PI / 2;
-    tyre.position.set(p.x + (i % 2) * 0.14, 0.38 + i * 0.72, p.z);
-    tyre.castShadow = true; scene.add(tyre);
-  }
-}
-function billboard(scene, t, off, line1, line2, bg, fg, accent) {
-  const { p, tan } = at(t, off);
-  const bd = board(signTex([line1, line2], bg, fg, accent), 12.5, 3.9);
-  bd.position.set(p.x, 4.6, p.z);
-  bd.rotation.y = Math.atan2(tan.x, tan.z) + Math.PI;
-  scene.add(bd);
-  scene.add(box(0.4, 3.2, 0.4, 0x2b3640, p.x, 1.6, p.z));
-}
-function buildFestival(scene, rand) {
-  grandstand(scene, 0.345, -(ROAD_HALF + 17), false);   // hero corner outside
-  grandstand(scene, 0.315, ROAD_HALF + 18, true);       // hero corner infield
-  grandstand(scene, 0.978, ROAD_HALF + 24, true);       // start straight
-  bunting(scene, 0.305, 0.365, -(ROAD_HALF + 3.2));
-  bunting(scene, 0.305, 0.365, ROAD_HALF + 3.2);
-  bunting(scene, 0.972, 0.028, -(ROAD_HALF + 3.2));
-  bunting(scene, 0.972, 0.028, ROAD_HALF + 3.2);
-  billboard(scene, 0.378, -(ROAD_HALF + 9), "LEAN 24° = DROP!", "RIVALS STEAL FALLEN CRATES", "#d63a2a", "#fff6df", "#ffd21f");
-  billboard(scene, 0.30, ROAD_HALF + 8, "CRATE ROW AHEAD", "EVERY PICKUP RIDES ON YOUR BACK", "#fff6df", "#17222b", "#d63a2a");
-  billboard(scene, 0.045, -(ROAD_HALF + 8), "FINISH LINE", "HELD CRATE = -0.60 S", "#ffd21f", "#17222b", "#d63a2a");
-  for (const [t, off] of [[0.318,-12.5],[0.322,12.5],[0.352,-12.5],[0.356,12.5],
-                          [0.982,-12.5],[0.99,12.5],[0.012,-12.5],[0.02,12.5],
-                          [0.335,-13.2],[0.335,13.2]])
-    tyreStack(scene, t, off, 3 + Math.floor(rand() * 2));
-  // container skyline behind the hero corner
-  for (let i = 0; i < 14; i++) {
-    const t = 0.30 + i * 0.006;
-    const { p, tan } = at(t, -(ROAD_HALF + 30 + (i % 3) * 7));
-    const stack = new THREE.Group();
-    const levels = 2 + (i % 3);
-    for (let l = 0; l < levels; l++) {
-      const c = container(rand); c.position.y = l * 2.65; stack.add(c);
-    }
-    stack.position.copy(p);
-    stack.rotation.y = Math.atan2(tan.x, tan.z);
-    scene.add(stack);
   }
 }
 

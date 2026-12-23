@@ -5,15 +5,15 @@
 import * as THREE from "three";
 
 export const CRATE_TYPES = [
-  { name: "TIMBER", color: 0xd99a4e, face: "#d99a4e", ink: "#5d3a12", glyph: "-0.6" },
-  { name: "TEAL", color: 0x1fa8a0, face: "#1fa8a0", ink: "#ffffff", glyph: "-0.6" },
-  { name: "SIGNAL", color: 0xd63a2a, face: "#d63a2a", ink: "#ffffff", glyph: "-0.6" },
-  { name: "LEMON", color: 0xffd21f, face: "#ffd21f", ink: "#17222b", glyph: "-0.6" },
-  { name: "BERRY", color: 0x8e44ad, face: "#8e44ad", ink: "#ffffff", glyph: "-0.6" },
-  { name: "MINT", color: 0x37c978, face: "#37c978", ink: "#ffffff", glyph: "-0.6" },
-  { name: "SKY", color: 0x3a7bd5, face: "#3a7bd5", ink: "#ffffff", glyph: "-0.6" },
-  { name: "HEAVY", color: 0x4a5560, face: "#4a5560", ink: "#ffd21f", glyph: "-0.6" },
-  { name: "GOLD", color: 0xf5a623, face: "#f5a623", ink: "#17222b", glyph: "-0.6" },
+  { name: "TIMBER", color: 0xd99a4e, face: "#d99a4e", ink: "#5d3a12", glyph: "+6" },
+  { name: "TEAL", color: 0x1fa8a0, face: "#1fa8a0", ink: "#ffffff", glyph: "+6" },
+  { name: "SIGNAL", color: 0xd63a2a, face: "#d63a2a", ink: "#ffffff", glyph: "+6" },
+  { name: "LEMON", color: 0xffd21f, face: "#ffd21f", ink: "#17222b", glyph: "+6" },
+  { name: "BERRY", color: 0x8e44ad, face: "#8e44ad", ink: "#ffffff", glyph: "+6" },
+  { name: "MINT", color: 0x37c978, face: "#37c978", ink: "#ffffff", glyph: "+6" },
+  { name: "SKY", color: 0x3a7bd5, face: "#3a7bd5", ink: "#ffffff", glyph: "+6" },
+  { name: "HEAVY", color: 0x4a5560, face: "#4a5560", ink: "#ffd21f", glyph: "2×" },
+  { name: "GOLD", color: 0xf5a623, face: "#f5a623", ink: "#17222b", glyph: "+12" },
 ];
 
 const texCache = new Map();
@@ -21,17 +21,13 @@ export function crateTexture(type) {
   if (texCache.has(type.name)) return texCache.get(type.name);
   const c = document.createElement("canvas"); c.width = c.height = 128;
   const g = c.getContext("2d");
-  const grad = g.createLinearGradient(0, 0, 128, 128);
-  grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.28, type.face); grad.addColorStop(1, type.face);
-  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
-  g.fillStyle = "rgba(255,255,255,.34)"; g.fillRect(0, 0, 128, 20);
-  g.fillStyle = "rgba(23,34,43,.20)"; g.fillRect(0, 104, 128, 24);
+  g.fillStyle = type.face; g.fillRect(0, 0, 128, 128);
   g.strokeStyle = "rgba(23,34,43,.85)"; g.lineWidth = 9; g.strokeRect(5, 5, 118, 118);
   g.lineWidth = 7; g.beginPath();
   g.moveTo(8, 8); g.lineTo(120, 120); g.moveTo(120, 8); g.lineTo(8, 120); g.stroke();
   g.fillStyle = type.face; g.fillRect(34, 40, 60, 48);
   g.strokeRect(34, 40, 60, 48);
-  g.fillStyle = type.ink; g.font = `900 ${type.glyph.length > 2 ? 25 : 34}px 'Arial Black',sans-serif`;
+  g.fillStyle = type.ink; g.font = "900 34px 'Arial Black',sans-serif";
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText(type.glyph, 64, 65);
   const tex = new THREE.CanvasTexture(c);
@@ -40,9 +36,8 @@ export function crateTexture(type) {
   return tex;
 }
 
-export function makeCrate(type, size = 1.02) {
-  const mat = new THREE.MeshLambertMaterial({ map: crateTexture(type),
-    emissive: type.name === "GOLD" ? 0x8a5200 : 0x000000 });
+export function makeCrate(type, size = 0.92) {
+  const mat = new THREE.MeshLambertMaterial({ map: crateTexture(type) });
   const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), mat);
   m.castShadow = true;
   const edge = new THREE.LineSegments(
@@ -87,23 +82,13 @@ export function makeKart(driver) {
   g.add(body);
 
   // floor pan + nose + side pods
-  body.add(box(1.95, 0.24, 3.35, 0x2b3640, 0, 0.42, 0));
-  body.add(box(2.0, 0.3, 0.55, driver.kart, 0, 0.55, -1.55)); // rear bumper band
-  const nose = box(1.35, 0.5, 1.4, driver.kart, 0, 0.66, 1.3);
+  body.add(box(1.7, 0.22, 3.1, 0x2b3640, 0, 0.42, 0));
+  const nose = box(1.15, 0.42, 1.25, driver.kart, 0, 0.62, 1.25);
   nose.rotation.x = -0.16; body.add(nose);
-  body.add(box(0.62, 0.62, 1.9, driver.kart, -1.02, 0.66, -0.1));
-  body.add(box(0.62, 0.62, 1.9, driver.kart, 1.02, 0.66, -0.1));
-  body.add(box(0.66, 0.18, 1.9, 0xfff6df, -1.02, 1.0, -0.1));
-  body.add(box(0.66, 0.18, 1.9, 0xfff6df, 1.02, 1.0, -0.1));
+  body.add(box(0.5, 0.5, 1.7, driver.kart, -0.92, 0.62, -0.1));
+  body.add(box(0.5, 0.5, 1.7, driver.kart, 0.92, 0.62, -0.1));
   body.add(box(1.5, 0.16, 0.5, 0xfff6df, 0, 0.86, 1.62));           // front wing stripe
-  body.add(box(2.25, 0.16, 0.5, driver.kart, 0, 1.08, -1.68));      // rear wing
-  body.add(box(0.12, 0.55, 0.62, 0x17222b, -1.14, 1.12, -1.68));
-  body.add(box(0.12, 0.55, 0.62, 0x17222b, 1.14, 1.12, -1.68));
-  for (const sx of [-1, 1]) for (const sz of [1.2, -1.2]) {          // fender arcs
-    const f = new THREE.Mesh(new THREE.TorusGeometry(sz > 0 ? 0.56 : 0.68, 0.13, 8, 14, Math.PI), mat(driver.kart));
-    f.position.set(sx * 1.1, sz > 0 ? 0.52 : 0.64, sz); f.rotation.y = Math.PI / 2;
-    f.castShadow = true; body.add(f);
-  }
+  body.add(box(1.9, 0.14, 0.42, driver.kart, 0, 1.02, -1.62));      // rear wing
   body.add(box(0.14, 0.55, 0.3, 0x2b3640, -0.7, 0.75, -1.62));
   body.add(box(0.14, 0.55, 0.3, 0x2b3640, 0.7, 0.75, -1.62));
   // number roundel on the nose
@@ -124,31 +109,27 @@ export function makeKart(driver) {
   body.add(wheel);
 
   // driver: torso, helmet with visor, arms to the wheel, legs
-  const drv = new THREE.Group(); drv.position.z = 0.42; body.add(drv);
-  const torso = box(0.92, 0.95, 0.55, driver.suit, 0, 1.26, -0.42);
+  const drv = new THREE.Group(); body.add(drv);
+  const torso = box(0.78, 0.85, 0.5, driver.suit, 0, 1.22, -0.42);
   torso.rotation.x = -0.12; drv.add(torso);
-  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.58, 22, 16), mat(driver.helmet));
-  helmet.position.set(0, 2.02, -0.36); helmet.castShadow = true; drv.add(helmet);
-  const visor = box(0.72, 0.24, 0.34, 0x17222b, 0, 2.05, 0.02); drv.add(visor);
-  drv.add(box(0.2, 0.14, 0.82, driver.kart, 0, 2.48, -0.36));       // helmet stripe
-  const scarf = box(0.5, 0.16, 1.15, 0xd63a2a, 0.18, 1.78, -1.05);   // streaming scarf
-  scarf.rotation.x = 0.35; scarf.rotation.y = -0.25; drv.add(scarf);
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), mat(driver.helmet));
+  helmet.position.set(0, 1.95, -0.36); helmet.castShadow = true; drv.add(helmet);
+  const visor = box(0.62, 0.2, 0.3, 0x17222b, 0, 1.98, -0.02); drv.add(visor);
+  drv.add(box(0.16, 0.12, 0.7, driver.kart, 0, 2.34, -0.36));       // helmet stripe
   const arms = [];
   for (const sx of [-1, 1]) {
-    const arm = cyl(0.13, 0.11, 1.05, driver.suit, sx * 0.48, 1.36, 0.02);
+    const arm = cyl(0.11, 0.1, 0.95, driver.suit, sx * 0.42, 1.32, 0.02);
     arm.rotation.x = 1.15; arm.rotation.z = sx * -0.35; drv.add(arm); arms.push(arm);
-    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), mat(0xfff6df));
-    glove.position.set(sx * 0.34, 1.22, 0.42); glove.castShadow = true; drv.add(glove);
     const leg = cyl(0.13, 0.12, 1.05, 0x2b3640, sx * 0.3, 0.72, 0.35);
     leg.rotation.x = Math.PI / 2 - 0.25; drv.add(leg);
   }
 
   // wheels (front pair steers)
   const wheels = [], frontPivots = [];
-  for (const [sx, sz, r] of [[-1, 1.2, 0.5], [1, 1.2, 0.5], [-1, -1.2, 0.62], [1, -1.2, 0.62]]) {
+  for (const [sx, sz, r] of [[-1, 1.15, 0.42], [1, 1.15, 0.42], [-1, -1.15, 0.52], [1, -1.15, 0.52]]) {
     const pivot = new THREE.Group();
-    pivot.position.set(sx * 1.1, r, sz);
-    const tyre = cyl(r, r, 0.52, 0x1c242c, 0, 0, 0, 18);
+    pivot.position.set(sx * 0.98, r, sz);
+    const tyre = cyl(r, r, 0.42, 0x1c242c, 0, 0, 0, 18);
     tyre.rotation.z = Math.PI / 2;
     const hub = cyl(r * 0.52, r * 0.52, 0.46, 0xfff6df, 0, 0, 0, 12);
     hub.rotation.z = Math.PI / 2;
@@ -167,9 +148,9 @@ export function makeKart(driver) {
   rack.add(box(1.15, 0.09, 0.09, 0xffd21f, 0, 1.28, -0.46));
 
   // tower pivot at rack top; crates stack upward, lean bends it sideways
-  const tower = new THREE.Group(); tower.position.set(0, 1.42, -1.12); body.add(tower);
+  const tower = new THREE.Group(); tower.position.set(0, 1.76, -1.05); body.add(tower);
 
-  return { group: g, body, tower, wheels, frontPivots, arms, drv, helmet, driver, crateMeshes: [] };
+  return { group: g, body, tower, wheels, frontPivots, arms, driver, crateMeshes: [] };
 }
 
 // Rebuild the visible stack to match a crate count (types cycle so every
@@ -192,8 +173,8 @@ export function setTower(kart, count, seed = 0) {
 export function layoutTower(kart, lean) {
   kart.tower.rotation.z = lean;
   kart.crateMeshes.forEach((m, i) => {
-    const bend = Math.sin(lean) * i * i * 0.19;
-    m.position.set(bend, 0.5 + i * 0.99, 0);
+    const bend = Math.sin(lean) * i * i * 0.16;
+    m.position.set(bend, 0.46 + i * 0.94, 0);
     m.rotation.z = lean * i * 0.22;
     m.rotation.y = (i % 2 ? 0.06 : -0.05);
   });
@@ -213,6 +194,6 @@ export function makeLabel(text, sub, color = "#17222b") {
   g.fillText(sub, 128, 64);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
-  sp.scale.set(2.85, 1.07, 1); sp.renderOrder = 5;
+  sp.scale.set(3.9, 1.46, 1); sp.renderOrder = 5;
   return sp;
 }
